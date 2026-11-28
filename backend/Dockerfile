@@ -3,6 +3,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-ARG FRONTEND_PORT
-EXPOSE ${FRONTEND_PORT}
+ARG BACKEND_PORT
+EXPOSE ${BACKEND_PORT}
 CMD ["npm", "run", "dev"]
