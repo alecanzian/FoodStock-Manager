@@ -1,0 +1,13 @@
+name: CI
+on:
+  pull_request:
+    branches: [dev, master]   # tests the PR before merging
+  push:
+    branches: [dev, master]   # tests the result after merging
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+        working-directory: ./backend
