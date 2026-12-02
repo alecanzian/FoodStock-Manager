@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:15-alpine
+    image: postgres:15.19-alpine3.24
     container_name: stockManager-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
