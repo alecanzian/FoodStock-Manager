@@ -1,4 +1,4 @@
-FROM nginx:alpine
+FROM nginx:1.31.10-alpine3.24
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY . /usr/share/nginx/html/
 ARG FRONTEND_PORT
