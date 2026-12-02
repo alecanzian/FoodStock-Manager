@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [dev, master]   # change to main if that's your default branch
+    branches: [dev, master]
   push:
     branches: [dev, master]
 
@@ -17,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20          # matches node:20-alpine in your Dockerfile
+          node-version: 20.20.2          # same version as the one in backend/Dockerfile
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
