@@ -5,3 +5,8 @@ project-files.old
 
 # MacOS Stuff
 *.DS_Store
+
+
+# Ale stuff
+Dockerfile.old
+utils.md
