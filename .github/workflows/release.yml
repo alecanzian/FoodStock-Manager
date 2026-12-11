@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      REPO: ${{ needs.build.outputs.repo }}
+      BACKEND_DIGEST: ${{ needs.build.outputs.backend-digest }}
+      FRONTEND_DIGEST: ${{ needs.build.outputs.frontend-digest }}
+    steps:
+      - name: Generate digests and compose for release
+        run: |
+          cat > digests.txt <<EOF
+          backend=${REPO}-backend@${BACKEND_DIGEST}
+          frontend=${REPO}-frontend@${FRONTEND_DIGEST}
+          EOF
+
+          cat > compose.release.yaml <<EOF
+          services:
+            postgres:
+              image: postgres:15.19-alpine3.24
+              environment:
+                POSTGRES_USER: \${POSTGRES_USER}
+                POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}
+                POSTGRES_DB: \${POSTGRES_DB}
+              volumes:
+                - postgres_data:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER} -d \${POSTGRES_DB}"]
+                interval: 5s
+                timeout: 5s
+                retries: 5
+
+            backend:
+              image: ${REPO}-backend@${BACKEND_DIGEST}
+              environment:
+                DATABASE_URL: \${DATABASE_URL}
+                BACKEND_PORT: \${BACKEND_CONTAINER_PORT}
+                FRONTEND_PORT: \${FRONTEND_HOST_PORT}
+              ports:
+                - "\${BACKEND_HOST_PORT}:\${BACKEND_CONTAINER_PORT}"
+              depends_on:
+                postgres:
+                  condition: service_healthy
+              restart: unless-stopped
+
+            frontend:
+              image: ${REPO}-frontend@${FRONTEND_DIGEST}
+              environment:
+                API_URL: \${API_URL}
+              ports:
+                - "\${FRONTEND_HOST_PORT}:\${FRONTEND_CONTAINER_PORT}"
+              depends_on:
+                - backend
+              restart: unless-stopped
+
+          volumes:
+            postgres_data:
+          EOF
+
+      - name: Create the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            digests.txt
+            compose.release.yaml
+
+      - name: Publish the release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false

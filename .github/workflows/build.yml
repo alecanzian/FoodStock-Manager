@@ -1,0 +1,73 @@
+name: Build images
+
+on:
+  workflow_call:
+    outputs:
+      repo:
+        value: ${{ jobs.build.outputs.repo }}
+      backend-digest:
+        value: ${{ jobs.build.outputs.backend-digest }}
+      frontend-digest:
+        value: ${{ jobs.build.outputs.frontend-digest }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      repo: ${{ steps.names.outputs.repo }}
+      backend-digest: ${{ steps.backend.outputs.digest }}
+      frontend-digest: ${{ steps.frontend.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase image name
+        id: names
+        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadati backend
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.names.outputs.repo }}-backend
+          tags: type=semver,pattern={{version}}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Metadati frontend
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.names.outputs.repo }}-frontend
+          tags: type=semver,pattern={{version}}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Build e push backend (stage prod)
+        id: backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: prod
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+
+      - name: Build e push frontend
+        id: frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
