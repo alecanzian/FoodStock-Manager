@@ -1,4 +1,4 @@
-import { createApp } from "./create-app";
+import { createApp } from "./app";
 
 if (!process.env.VERCEL) {
   const port = Number(process.env.BACKEND_PORT ?? 3000);
