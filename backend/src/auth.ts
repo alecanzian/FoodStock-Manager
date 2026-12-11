@@ -17,7 +17,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
     console.log("env check", {
   hasUrl: Boolean(process.env.SUPABASE_URL),
   urlLength: process.env.SUPABASE_URL?.length ?? 0,
-  hasAnonKey: Boolean(process.env.SUPABASE_ANON_KEY),
+  hasAnonKey: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
   vercelEnv: process.env.VERCEL_ENV,
 });
 
@@ -28,7 +28,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
       return res.status(401).json({ status: "error", message: "missing token" });
     }
 
-    const anon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    const anon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data, error } = await anon.auth.getUser(token);
@@ -36,7 +36,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
       return res.status(401).json({ status: "error", message: "invalid or expired token" });
     }
 
-    req.supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    req.supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
