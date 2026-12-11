@@ -1,12 +1,15 @@
+import { supabase } from "./supabaseClient.js";
+import { apiFetch } from "./api.js";
+
 const output = document.getElementById("output");
 const itemsList = document.getElementById("items");
-const base = window.APP_CONFIG.API_URL;
+const API_BASE = window.APP_CONFIG.API_URL;
+
 
 document.getElementById("check").addEventListener("click", async () => {
   try {
-    const health = await fetch(`${base}/health`).then((r) => r.json());
-    const db = await fetch(`${base}/health/db`).then((r) => r.json());
-    output.textContent = JSON.stringify({ health, db }, null, 2);
+    const health = await fetch(`${API_BASE}/health`).then((r) => r.json());
+    output.textContent = JSON.stringify({ health }, null, 2);
   } catch (err) {
     output.textContent = `Request failed: ${err}`;
   }
@@ -14,10 +17,7 @@ document.getElementById("check").addEventListener("click", async () => {
 
 async function adjustFromList(barcode, action) {
   try {
-    const url = `${base}/items/${encodeURIComponent(barcode)}/${action}`;
-    const res = await fetch(url, { method: "POST" });
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.message || `HTTP ${res.status}`);
+    await apiFetch(`/items/${encodeURIComponent(barcode)}/${action}`, { method: "POST" });
     output.textContent = "";
     await loadItems();
   } catch (err) {
@@ -27,7 +27,7 @@ async function adjustFromList(barcode, action) {
 
 export async function loadItems() {
   try {
-    const items = await fetch(`${base}/items`).then((r) => r.json());
+    const items = await apiFetch(`/items`);
     itemsList.innerHTML = "";
     for (const item of items) {
       const li = document.createElement("li");
@@ -56,4 +56,11 @@ export async function loadItems() {
   }
 }
 
-loadItems();
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    loadItems();
+  } else {
+    itemsList.innerHTML = "";
+    output.textContent = "Please sign in.";
+  }
+});

@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,6 +26,11 @@ header {
 header h1 {
   margin: 0;
   font-size: 1.5rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 main {
@@ -50,6 +59,19 @@ main {
 .card h2 {
   margin: 0 0 1rem;
   font-size: 1.15rem;
+}
+
+/* Login */
+.login-card {
+  max-width: 420px;
+  margin: 2rem auto;
+}
+
+.login-card button[type="submit"] {
+  width: 100%;
+  margin-top: 0.5rem;
+  background: #2563eb;
+  color: #fff;
 }
 
 /* Scanner */
@@ -141,14 +163,19 @@ button:hover {
   color: #fff;
 }
 
-/* Alerts: shown in red only when the text is not empty */
+#signout {
+  background: #6b7280;
+  color: #fff;
+}
+
+/* Alerts: red when the text is not empty (form and login) */
 .alert {
   min-height: 1.2em;
   margin-top: 0.75rem;
   font-size: 0.9rem;
 }
 
-#form_alert:not(:empty) {
+.alert:not(:empty) {
   color: #b91c1c;
   font-weight: 600;
 }
@@ -175,6 +202,22 @@ button:hover {
 #items li button {
   padding: 0.3rem 0.6rem;
   font-size: 0.85rem;
+}
+
+#items li .item-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+#items li .item-qty {
+  min-width: 2.5rem;
+  text-align: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 /* Debug output */
@@ -206,20 +249,4 @@ button:hover {
   .form-grid {
     grid-template-columns: 1fr;
   }
-}
-
-#items li .item-name {
-  flex: 1;
-  font-weight: 500;
-}
-
-#items li .item-qty {
-  min-width: 2.5rem;
-  text-align: center;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  background: #eef2ff;
-  color: #3730a3;
-  font-weight: 600;
-  font-size: 0.9rem;
 }

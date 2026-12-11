@@ -1,8 +1,8 @@
 import { barcodeDetector_atomic } from "./barcode/barcode.js";
 import { setCameraStream } from "./webcam/webcam.js";
 import { loadItems } from "./inventory.js";
+import { apiFetch } from "./api.js";
 
-const base = window.APP_CONFIG.API_URL;
 const bcDetector = new barcodeDetector_atomic();
 
 // Overlay canvas for the detected barcode box
@@ -79,19 +79,12 @@ function resumeScanning() {
 
 // ---------- API ----------
 
-async function sendJson(path, payload) {
-  const res = await fetch(`${base}${path}`, {
+function sendJson(path, payload) {
+  return apiFetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const body = await res.json();
-  if (!res.ok) {
-    const err = new Error(body.message || `HTTP ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  return body;
 }
 
 // ---------- Form actions ----------

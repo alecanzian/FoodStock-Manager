@@ -9,10 +9,31 @@
 <body>
   <header>
     <h1>Stock Manager</h1>
-    <button id="check">Check backend</button>
+    <div class="header-actions">
+      <button id="check">Check backend</button>
+      <button id="signout" hidden>Sign out</button>
+    </div>
   </header>
 
-  <main>
+  <section id="login_card" class="card login-card">
+    <h2>Sign in</h2>
+    <form id="login_form">
+      <div class="field">
+        <label for="login_email">Email</label>
+        <input type="email" id="login_email" name="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login_password">Password</label>
+        <input type="password" id="login_password" name="password" autocomplete="current-password" required>
+      </div>
+      <div class="button-row">
+        <button type="submit">Sign in</button>
+      </div>
+      <p id="login_error" class="alert"></p>
+    </form>
+  </section>
+
+  <main id="app_main" hidden>
     <div class="left-column">
       <section class="card">
         <h2>Scanner</h2>
@@ -56,6 +77,7 @@
   <pre id="output"></pre>
 
   <script src="/config.js"></script>
+  <script type="module" src="./login.js"></script>
   <script type="module" src="./index.js"></script>
 </body>
 </html>
