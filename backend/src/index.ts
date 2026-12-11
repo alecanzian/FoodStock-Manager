@@ -1,4 +1,4 @@
-import { createApp } from "./app";
+import { createApp } from "./server";
 
 const port = Number(process.env.BACKEND_PORT ?? 3000);
 createApp(process.env.FRONTEND_URL ?? "http://localhost:5173").listen(port, () => {
