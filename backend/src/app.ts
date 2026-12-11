@@ -124,3 +124,8 @@ async function adjustStock(supabase: NonNullable<Express.Request["supabase"]>, b
   if (error) throw error;
   return { code: 200, body: data };
 }
+
+
+const app = createApp(process.env.FRONTEND_URL ?? "");
+
+export default app;

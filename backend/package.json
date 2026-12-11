@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/src/index.js",
+    "dev": "tsx watch src/dev.ts",
+    "start": "node dist/src/dev.js",
     "test": "vitest run"
   },
   "dependencies": {
