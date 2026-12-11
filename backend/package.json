@@ -9,9 +9,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/server": "^1.4.1",
     "cors": "^2.8.5",
     "express": "^4.21.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
