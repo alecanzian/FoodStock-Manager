@@ -10,28 +10,36 @@ declare global {
   }
 }
 
+
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  try {
+    const header = req.headers.authorization ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
-  if (!token) {
-    return res.status(401).json({ status: "error", message: "missing token" });
+    if (!token) {
+      return res.status(401).json({ status: "error", message: "missing token" });
+    }
+
+    const anon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await anon.auth.getUser(token);
+    if (error || !data.user) {
+      return res.status(401).json({ status: "error", message: "invalid or expired token" });
+    }
+
+    req.supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    req.userId = data.user.id;
+  } catch (err) {
+    console.error("requireUser failed:", err);
+    return res.status(500).json({
+      status: "error",
+      message: String((err as Error)?.message ?? err),
+    });
   }
 
-  // Confirms the token is valid and returns the user.
-  const anon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await anon.auth.getUser(token);
-  if (error || !data.user) {
-    return res.status(401).json({ status: "error", message: "invalid or expired token" });
-  }
-
-  // Client that sends the user's token, so RLS applies to every query.
-  req.supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  req.userId = data.user.id;
   next();
 }
