@@ -125,7 +125,11 @@ async function adjustStock(supabase: NonNullable<Express.Request["supabase"]>, b
   return { code: 200, body: data };
 }
 
+const frontendUrl = process.env.FRONTEND_URL;
+if (!frontendUrl) {
+  throw new Error("FRONTEND_URL is not set");
+}
 
-const app = createApp(process.env.FRONTEND_URL);
+const app = createApp(frontendUrl);
 
 export default app;
