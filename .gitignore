@@ -1,4 +1,5 @@
 .env
+.env.copy
 node_modules/
 !.env.example
 project-files.old
