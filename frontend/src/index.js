@@ -1,7 +1,8 @@
 import { barcodeDetector_atomic } from "./barcode/barcode.js";
-import { setCameraStream } from "./webcam/webcam.js";
+import { setCameraStream, stopCameraStream } from "./webcam/webcam.js";
 import { loadItems } from "./inventory.js";
 import { apiFetch } from "./api.js";
+import { supabase } from "./supabaseClient.js";
 
 const bcDetector = new barcodeDetector_atomic();
 
@@ -20,6 +21,8 @@ document.body.appendChild(canvas);
 const context2D = canvas.getContext("2d");
 
 const webcam = document.getElementById("webcam");
+const scannerSection = document.getElementById("scanner_section");
+const stockFormSection = document.getElementById("stock_form_section");
 const itemInput = document.getElementById("item");
 const amountInput = document.getElementById("amount");
 const nameInput = document.getElementById("name");
@@ -27,6 +30,12 @@ const formAlert = document.getElementById("form_alert");
 
 let scanning = true; // false while a scanned barcode waits for the user to act
 let detectionInFlight = false;
+let isAuthenticated = false;
+let scannerAttemptedForSession = false;
+let cameraGeneration = 0;
+let cameraStartPromise = null;
+let activeStream = null;
+let detectionInterval = null;
 
 document.getElementById("add_button").addEventListener("click", submitAdd);
 document.getElementById("remove_button").addEventListener("click", submitRemove);
@@ -34,21 +43,60 @@ document.getElementById("remove_button").addEventListener("click", submitRemove)
 // ---------- Scanner ----------
 
 async function startScanner() {
-  webcam.addEventListener("loadedmetadata", () => {
-    console.log("[webcam] loadedmetadata", webcam.videoWidth, "x", webcam.videoHeight);
-    webcam.play();
-    setInterval(detectTick, 200);
-  });
-  await setCameraStream(webcam);
+  if (!isAuthenticated || scannerAttemptedForSession || activeStream || cameraStartPromise) return;
+
+  scannerAttemptedForSession = true;
+  const generation = cameraGeneration;
+  const startup = (async () => {
+    let stream;
+    try {
+      stream = await setCameraStream(webcam);
+      if (!isAuthenticated || generation !== cameraGeneration) {
+        stopCameraStream(webcam, stream);
+        return;
+      }
+
+      activeStream = stream;
+      await webcam.play();
+      if (!isAuthenticated || generation !== cameraGeneration) {
+        stopCameraStream(webcam, stream);
+        activeStream = null;
+        return;
+      }
+
+      console.log("[webcam] loadedmetadata", webcam.videoWidth, "x", webcam.videoHeight);
+      scannerSection.hidden = false;
+      stockFormSection.hidden = false;
+      detectionInterval = setInterval(detectTick, 200);
+    } catch (err) {
+      if (stream) stopCameraStream(webcam, stream);
+      if (activeStream === stream) activeStream = null;
+      if (isAuthenticated && generation === cameraGeneration) {
+        console.error("[webcam] startup failed:", err);
+      }
+    }
+  })();
+
+  cameraStartPromise = startup;
+  try {
+    await startup;
+  } finally {
+    if (cameraStartPromise === startup) cameraStartPromise = null;
+    if (isAuthenticated && !activeStream && generation !== cameraGeneration) {
+      scannerAttemptedForSession = false;
+      startScanner();
+    }
+  }
 }
 
 async function detectTick() {
-  if (!scanning || detectionInFlight || webcam.readyState < 2) return;
+  if (!activeStream || !scanning || detectionInFlight || webcam.readyState < 2) return;
 
   detectionInFlight = true;
+  const generation = cameraGeneration;
   try {
     const res = await bcDetector.detect(webcam);
-    if (res !== null) {
+    if (res !== null && activeStream && generation === cameraGeneration) {
       onBarcodeFound(res.val, res.boundingBox);
     }
   } catch (err) {
@@ -175,4 +223,32 @@ function clearAllFields() {
   formAlert.textContent = "";
 }
 
-startScanner();
+function stopScanner() {
+  isAuthenticated = false;
+  cameraGeneration += 1;
+  scannerAttemptedForSession = false;
+
+  if (detectionInterval !== null) {
+    clearInterval(detectionInterval);
+    detectionInterval = null;
+  }
+
+  scanning = true;
+  context2D.clearRect(0, 0, canvas.width, canvas.height);
+  scannerSection.hidden = true;
+  stockFormSection.hidden = true;
+
+  const stream = activeStream || webcam.srcObject;
+  if (stream) stopCameraStream(webcam, stream);
+  activeStream = null;
+  webcam.pause();
+}
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    isAuthenticated = true;
+    void startScanner();
+  } else {
+    stopScanner();
+  }
+});

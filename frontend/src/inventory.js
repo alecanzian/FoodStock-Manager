@@ -34,7 +34,7 @@ export async function loadItems() {
 
       const name = document.createElement("span");
       name.className = "item-name";
-      name.textContent = item.name + " (" + item.barcode + ")";
+      name.textContent = item.name;
 
       const qty = document.createElement("span");
       qty.className = "item-qty";

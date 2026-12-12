@@ -34,18 +34,11 @@ header h1 {
 }
 
 main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1.5rem 2rem;
-  align-items: start;
-}
-
-.left-column,
-.right-column {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding: 1.5rem 2rem;
+  align-items: stretch;
 }
 
 /* Cards */
@@ -238,7 +231,6 @@ button:hover {
 /* Narrow screens: stack everything */
 @media (max-width: 900px) {
   main {
-    grid-template-columns: 1fr;
     padding: 1rem;
   }
 
