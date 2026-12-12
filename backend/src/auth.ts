@@ -14,12 +14,12 @@ declare global {
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   try {
 
-    console.log("env check", {
-  hasUrl: Boolean(process.env.SUPABASE_URL),
-  urlLength: process.env.SUPABASE_URL?.length ?? 0,
-  hasAnonKey: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
-  vercelEnv: process.env.VERCEL_ENV,
-});
+//    console.log("env check", {
+//  hasUrl: Boolean(process.env.SUPABASE_URL),
+//  urlLength: process.env.SUPABASE_URL?.length ?? 0,
+//  hasAnonKey: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
+//  vercelEnv: process.env.VERCEL_ENV,
+//});
 
     const header = req.headers.authorization ?? "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
