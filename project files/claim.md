@@ -1,28 +1,38 @@
+# Checkpoint A: Food stock manager
+
 ## Claim
 
-Family members who shop for the household cannot reliably learn what is missing without asking someone else. When that communication fails, they rely on memory and either forget needed items or buy items the household already has.
+People who shop for a household, alone or with others, track what is missing the way they already do: from memory, on paper, or in a group chat. Because that tracking is incomplete, delayed and so not reliable, they forget needed items or buy things they already have.
 
-### L01 - Who benefits, and what is excluded?
+## Who benefits, what is excluded
 
-Both the people who shop and the people who need to be asked about "what’s missing?" benefit, because the solution implies a reliable way to know stock without needing communication, which makes the process more autonomous, with less forgetting and less wasteful buying of things already present.
+Anyone who keeps the stock record or does the shopping benefits. The person who keeps the record gives the shopper what they need, and the shopper can then buy without asking, forget less, and avoid buying what is already at home.
 
-### L02 - What boundary, delay or alternative mechanism matters?
+Excluded are people whose tracking is already reliable, since they do not need an additional view. It is also excluded the shopping schedule (the day the household goes to the shop) and the store's stock. The application cannot change either one, so the claim does not cover them. An accurate list does not move the trip to another day, and it can still end in a missed purchase if the shop is out of the item.
 
-- Alternatives: a paper list, a shared note, a group chat, or simply asking at home. Their weakness is that they depend on someone remembering to update them or to be asked.
-- Boundary: Ease of access to the app, be it platform dependency or internet access.
-- Delay: **TO DO**
+## Boundary, delay and alternatives
 
-### L03 - Who decides, bears cost or can block?
+**Boundary.** A boundary is the line drawn around the part of the system the claim is about. Things inside it affect the outcome we care about. Things outside it are assumed to stay fixed and are named as limits. Here the outcome is that the household buys what it needs, without forgetting or doubling up. Inside the boundary are the members who notice a shortage, the habit of recording it, the shared view, and the shopper who reads it. The application's access, which depends on the platform and on an internet connection, is also inside the boundary. Outside the boundary are the shopping schedule and the store's stock. They affect when and whether an item is bought, but the application cannot change them, so they are treated as limits.
 
-Each family member decides whether to scan or restock. 
-The person who shops bears the cost of not knowing what is missing, and the person who is asked bears the cost of being interrupted.
-Anyone can block the claim by not using the app, which makes adoption the main risk.
+**Delay.** A delay is the time between an action and the moment its signal becomes visible. The process has two delays. The first runs from using up or buying a product to updating the shared view. The second runs from the updated view to the shopping trip. The application can shorten the first, since it depends on how quickly the view is updated. The second is set by the shopping schedule, which the application does not change, so it falls outside the target.
 
-### L04 - What observation would weaken this claim?
+**Alternatives.** These are the ways a household already meets this need, and each gives a more or less reliable picture of what is missing. Most of them depend on someone remembering to update the record or to be asked.
 
-If families already communicate what is missing reliably
+- Paper list, post-its
+- Shared WhatsApp group
+- Calling others directly
+- Memory
 
-### Next - Which decision would that evidence change?
+## Who decides, bears cost or can block our solution
 
-- If the communication gap is real but the shared view is rarely consulted, the first increment should focus on a readable "what's missing" view that is easy to check before leaving.
-- If the shared view is consulted but often wrong, the first increment should focus on making the stock values reliable: every add and subtract must be recorded correctly, including concurrency cases.
+Each member decides, many times a week, whether to update the stock view when something runs out or is bought. The update takes a few seconds, but the person who makes it is not always the one who go shopping later on. The shopper gets a current view, while whoever keeps it up to date carries the effort. One member who skips updates can make the view wrong for everyone, and a shopper who trusts it may buy the wrong things. The real block is not a refusal to use the application. It is a loss of trust, built up through a series of missed updates that makes the view unreliable.
+
+## Observations that would weaken the claim
+
+The claim would be weakened by evidence that households already keep the stock view reliable. Concretely, over at least a month, a household that records each depleted item the same day, and whose shopper buys nothing twice and forgets nothing, would show that the delay the application targets does not exist for them. A second check is whether members outside our household report the same forgetting or double-buying we describe. If they do not, the problem is specific to our household and the claim should be revised.
+
+## Which decision would that evidence change
+
+If the evidence shows the claim holds, the first increment should make changing an item's quantity very easy, so that a single-tap change is the core behaviour. 
+
+If the evidence shows households already keep the view reliable, the application should not be built for them. In that case the decision is to narrow the target users or to drop the project.
