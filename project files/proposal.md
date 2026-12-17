@@ -17,7 +17,7 @@ Anyone who keeps track of a shared stock of food or household products. That inc
 - Add a new product by scanning a barcode that is not yet on the list, entering its quantity and its name.
 - Change the quantity of a listed product by one, using the buttons on its row.
 - A change made by one member is visible to all members.
-- **TO DO**: goals about user management
+- Lock web interface behind simple user management.
 
 ### Non-goals
 
@@ -25,6 +25,7 @@ Anyone who keeps track of a shared stock of food or household products. That inc
 - Graphs of food consumption
 - Integration with bill scanning to automatically add products to the list.
 - Integration with a barcode lookup API to fill in product names automatically
+- Integrate OAuth or another authentication API to the REST API backend.
 
 ## Uncertainty
 
