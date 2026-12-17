@@ -49,9 +49,10 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ steps.names.outputs.repo }}-frontend
-          tags: type=semver,pattern={{version}}
-          labels: |
-            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            type=sha
+            type=semver,pattern={{version}}
+            type=ref,event=branch
 
       - name: Build e push backend (stage prod)
         id: backend

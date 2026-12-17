@@ -10,3 +10,5 @@ project-files.old
 # Ale stuff
 Dockerfile.old
 utils.md
+
+openspec/*
