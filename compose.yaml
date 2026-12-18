@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:15.19-alpine3.24
-    container_name: stockManager-db
+    container_name: foodstock-manager-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -20,15 +20,13 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-      target: dev
-    container_name: stockManager-backend
+      target: prod
+    container_name: foodstock-manager-backend
     environment:
       DATABASE_URL: ${DATABASE_URL}
       BACKEND_PORT: ${BACKEND_CONTAINER_PORT}
       FRONTEND_PORT: ${FRONTEND_HOST_PORT}
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
+      API_HEALTH_URL: ${API_HEALTH_URL}
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,7 +40,7 @@ services:
       dockerfile: Dockerfile
       args:
         FRONTEND_PORT: ${FRONTEND_CONTAINER_PORT}
-    container_name: stockManager-frontend
+    container_name: foodstock-manager-frontend
     environment:
       API_URL: ${API_URL}
     ports:
