@@ -1,4 +1,4 @@
-# Checkpoint A: Food stock manager
+# Checkpoint A: claims, context and evidence
 
 ## Project
 
