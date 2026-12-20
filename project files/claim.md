@@ -1,10 +1,14 @@
 # Checkpoint A: claims, context and evidence
 
+*Revision note (20 December 2026).* This version defines "household" and states that the first increment depends on both scanning and one-tap updates. The claim itself is unchanged.
+
 ## Claim
 
 People who shop for a household, alone or with others, track what is missing the way they already do: from memory, on paper, or in a group chat. Because that tracking is incomplete, delayed and so not reliable, they forget needed items or buy things they already have.
 
 ## Who benefits, what is excluded
+
+In this document, a **household** is any group that shares a stock of food or household products. That includes a family, housemates, friends sharing a space for a while, and one person living alone.
 
 Anyone who keeps the stock record or does the shopping benefits. The person who keeps the record gives the shopper what they need, and the shopper can then buy without asking, forget less, and avoid buying what is already at home.
 
@@ -33,6 +37,6 @@ The claim would be weakened by evidence that households already keep the stock v
 
 ## Which decision would that evidence change
 
-If the evidence shows the claim holds, the first increment should make changing an item's quantity very easy, so that a single-tap change is the core behaviour. 
+If the evidence shows the claim holds, the first increment should make both ways of updating the view fast: scanning to add a new product, and one-tap buttons to change the quantity of a product already on the list. Both are needed. Scanning speeds up adding products, and one-tap speeds up tracking them.
 
 If the evidence shows households already keep the view reliable, the application should not be built for them. In that case the decision is to narrow the target users or to drop the project.
