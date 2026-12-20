@@ -25,7 +25,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       BACKEND_PORT: ${BACKEND_CONTAINER_PORT}
-      FRONTEND_PORT: ${FRONTEND_HOST_PORT}
+      FRONTEND_URL: ${FRONTEND_URL}
       API_HEALTH_URL: ${API_HEALTH_URL}
     depends_on:
       postgres:
