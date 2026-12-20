@@ -1,5 +1,5 @@
-import { barcodeDetector_atomic } from "./barcode/barcode.js";
-import { setCameraStream } from "./webcam/webcam.js";
+import { barcodeDetector_atomic } from "./barcode.js";
+import { setCameraStream } from "./webcam.js";
 import { loadItems } from "./inventory.js";
 
 const base = window.APP_CONFIG.API_URL;

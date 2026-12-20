@@ -40,11 +40,11 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        FRONTEND_PORT: ${FRONTEND_CONTAINER_PORT}
     container_name: stockManager-frontend
     environment:
       API_URL: ${API_URL}
+      
+    # It must match the port exposed in the frontend Dockerfile and nginx conf file
     ports:
       - "${FRONTEND_HOST_PORT}:${FRONTEND_CONTAINER_PORT}"
     depends_on:
