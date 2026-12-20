@@ -27,6 +27,8 @@ COPY --chown=node:node package.json ./
 
 # Use a non-root user to run our application
 USER node
+
+# It must match the port in the compose file
 EXPOSE 3001
 
 # Healthcheck to ensure the backend is running and healthy. docker ps will show the health status of the container.
