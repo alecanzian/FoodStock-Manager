@@ -1,0 +1,7 @@
+services:
+  backend:
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
