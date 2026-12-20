@@ -44,7 +44,7 @@ services:
     environment:
       API_URL: ${API_URL}
       
-    # FRONTEND_CONTAINER_PORT must match the port exposed in the frontend Dockerfile and nginx.conf
+    # It must match the port exposed in the frontend Dockerfile and nginx conf file
     ports:
       - "${FRONTEND_HOST_PORT}:${FRONTEND_CONTAINER_PORT}"
     depends_on:
