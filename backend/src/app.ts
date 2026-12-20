@@ -4,9 +4,9 @@ import { Pool } from "pg";
 
 type StockResult = { code: number; body: unknown };
 
-export function createApp(pool: Pool, frontendPort: number) {
+export function createApp(pool: Pool, frontendUrl: string) {
   const app = express();
-  app.use(cors({ origin: `http://localhost:${frontendPort}` }));
+  app.use(cors({ origin: frontendUrl }));
   app.use(express.json());
 
   // Wraps an async handler so any thrown error becomes a 500 response.
