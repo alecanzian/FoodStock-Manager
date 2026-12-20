@@ -40,9 +40,12 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ steps.names.outputs.repo }}-backend
-          tags: type=semver,pattern={{version}}
+          tags: |
+            type=sha
+            type=semver,pattern={{version}}
+            type=ref,event=branch
           labels: |
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=Backend application for FoodStock Manager
 
       - name: Metadati frontend
         id: meta-frontend
