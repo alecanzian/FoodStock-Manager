@@ -3,13 +3,13 @@ import { createApp, initDb } from "./app";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const app = createApp(pool, String(process.env.FRONTEND_URL));
-const backendPort = Number(process.env.BACKEND_PORT);
-
+const backendPort = Number(process.env.PORT);
 async function start() {
   await initDb(pool);
   console.log("Database initialized");
-  app.listen(backendPort, "0.0.0.0", () => {
+  app.listen(backendPort, "::", () => {
     console.log(`Backend listening on port ${backendPort}`);
+    console.log(`Frontend using ${String(process.env.FRONTEND_URL)}`)
   });
 }
 

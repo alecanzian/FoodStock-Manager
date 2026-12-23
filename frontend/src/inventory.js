@@ -1,6 +1,6 @@
 const output = document.getElementById("output");
 const itemsList = document.getElementById("items");
-const base = window.APP_CONFIG.API_URL;
+const base = "/api";
 
 document.getElementById("check").addEventListener("click", async () => {
   try {

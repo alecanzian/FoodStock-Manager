@@ -1,0 +1,11 @@
+# Secrets
+*.tfvars
+*.auto.tfvars
+
+# State
+*.tfstate
+*.tfstate.*
+
+# Local provider cache and plugins
+.terraform/
+.terraform.lock.hcl

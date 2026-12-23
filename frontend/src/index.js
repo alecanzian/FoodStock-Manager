@@ -2,7 +2,7 @@ import { barcodeDetector_atomic } from "./barcode.js";
 import { setCameraStream } from "./webcam.js";
 import { loadItems } from "./inventory.js";
 
-const base = window.APP_CONFIG.API_URL;
+const base = "/api";
 const bcDetector = new barcodeDetector_atomic();
 
 // Overlay canvas for the detected barcode box

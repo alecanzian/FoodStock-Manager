@@ -51,7 +51,7 @@ jobs:
               image: ${REPO}-backend@${BACKEND_DIGEST}
               environment:
                 DATABASE_URL: \${DATABASE_URL}
-                BACKEND_PORT: \${BACKEND_CONTAINER_PORT}
+                PORT: \${BACKEND_CONTAINER_PORT}
                 FRONTEND_URL: \${FRONTEND_URL}
                 API_HEALTH_URL: \${API_HEALTH_URL}
               ports:
@@ -64,6 +64,7 @@ jobs:
             frontend:
               image: ${REPO}-frontend@${FRONTEND_DIGEST}
               environment:
+                PORT: \${FRONTEND_CONTAINER_PORT}
                 API_URL: \${API_URL}
               ports:
                 - "\${FRONTEND_HOST_PORT}:\${FRONTEND_CONTAINER_PORT}"

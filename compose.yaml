@@ -24,7 +24,7 @@ services:
     container_name: foodstock-manager-backend
     environment:
       DATABASE_URL: ${DATABASE_URL}
-      BACKEND_PORT: ${BACKEND_CONTAINER_PORT}
+      PORT: ${BACKEND_CONTAINER_PORT}
       FRONTEND_URL: ${FRONTEND_URL}
       API_HEALTH_URL: ${API_HEALTH_URL}
     depends_on:
@@ -40,6 +40,7 @@ services:
       dockerfile: Dockerfile
     container_name: stockManager-frontend
     environment:
+      PORT: ${FRONTEND_CONTAINER_PORT}
       API_URL: ${API_URL}
       
     # It must match the port exposed in the frontend Dockerfile and nginx conf file

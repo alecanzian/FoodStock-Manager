@@ -1,0 +1,38 @@
+# prod only (default, can be omitted)
+environments = {
+  prod = "production"
+  #dev  = "development"
+}
+
+# -------------------- DB ----------------------
+
+postgres_user = "inventory_user"
+postgres_db   = "postgres"
+db_port       = 5432
+db_image      = "postgres:15.19-alpine3.24@sha256:eab009ce9447a891d9482702d370bbf132c18563bb87cfdcc2b815c6d3b0372f"
+db_volume = {
+  name       = "postgres_data"
+  mount_path = "/var/lib/postgresql/data"
+}
+
+# -------------------- BACKEND ----------------------
+
+backend_port       = 3001
+backend_prod_image = "alecanzian/food-stock-manager-backend:0.1.0"
+backend_dev_source = {
+  repo           = "alecanzian/FoodStock-Manager"
+  branch         = "deploy/railway"
+  root_directory = "backend"
+  dockerfile     = "Dockerfile"
+}
+
+# -------------------- FRONTEND ----------------------
+
+frontend_port       = 3000
+frontend_prod_image = "alecanzian/food-stock-manager-frontend:0.1.0"
+frontend_dev_source = {
+  repo           = "alecanzian/FoodStock-Manager"
+  branch         = "deploy/railway"
+  root_directory = "frontend"
+  dockerfile     = "Dockerfile"
+}
