@@ -83,6 +83,23 @@ Each environment gets its backend and frontend from a different source:
 - `development` builds the services from the GitHub repository, using the settings in `backend_dev_source` and `frontend_dev_source`.
 - `production` runs prebuilt Docker images, set in `backend_prod_image` and `frontend_prod_image`.
 
+For the sake of reproducibility, the images were built and pushed to the registry with the following commands:
+
+```bash
+docker build -t food-stock-manager-backend:0.1.0 ./backend
+docker push alecanzian/food-stock-manager-backend:0.1.0
+
+docker build -t food-stock-manager-frontend:0.1.0 ./frontend
+docker push alecanzian/food-stock-manager-frontend:0.1.0
+
+...
+
+# Delete locally
+docker image rm alecanzian/food-stock-manager-backend:0.1.0
+docker image rm food-stock-manager-backend:0.1.0
+```
+To delete from your registry, go to the docker registry page and delete the tags.
+
 The production images must be public, so Railway can pull them without credentials. Use any public registry, such as Docker Hub or GitHub Container Registry, and pin each image to a specific tag (for example `:0.1.0`) rather than `:latest`, so a new push can't change what's deployed.
 
 ## Usage
