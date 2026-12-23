@@ -12,28 +12,35 @@ Products are identified by their barcode.
 Example `.env`:
 
 ```dotenv
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_DB=stockmanager
-POSTGRES_HOST_PORT=5432
+POSTGRES_USER=inventory_user
+POSTGRES_DB=inventory
 POSTGRES_CONTAINER_PORT=5432
+POSTGRES_HOST_PORT=5432
+POSTGRES_PASSWORD=your_db_password
 
-DATABASE_URL=postgres://postgres:postgres@postgres:5432/stockmanager
+DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_CONTAINER_PORT}/${POSTGRES_DB}
 
 BACKEND_CONTAINER_PORT=3001
 BACKEND_HOST_PORT=3001
-API_URL=http://localhost:3001
+API_HOST = backend
+API_URL = http://${API_HOST}:${BACKEND_HOST_PORT}/
+API_HEALTH_URL = http://${API_HOST}:${BACKEND_HOST_PORT}/health
 
 FRONTEND_CONTAINER_PORT=3000
 FRONTEND_HOST_PORT=3000
+FRONTEND_URL=http://localhost:3000 
 ```
 
 ## Setup
 
-Build and start the stack:
+Build and start the stack in dev mode (live editing)
 
 ```bash
 docker compose up --build
+```
+Otherwise, start the stack in prod mode
+```bash
+docker compose -f compose.yaml up --build
 ```
 
 The backend creates the `products` table and inserts sample products on startup, so no extra step is needed.
@@ -50,10 +57,6 @@ Stop the stack with `Ctrl+C`, or run `docker compose down` to remove the contain
 - **Backend:** changes to the backend code do not require restarting the container. Restart it only if you change environment variables or dependencies.
 - **Frontend:** changes to the frontend files require rebuilding the stack:
 
-```bash
-docker compose up --build
-```
-
 ## Endpoints
 
 | Method | Path | Description |
@@ -61,7 +64,7 @@ docker compose up --build
 | GET | `/health` | Checks that the backend is running |
 | GET | `/health/db` | Checks the database connection |
 | GET | `/items` | Lists all products with their barcode, name and quantity |
-| POST | `/items` | Creates a product. Body: `{ "barcode", "name", "quantity"? }`. Returns `201`, `400` if a field is missing, or `409` if the barcode exists |
+| POST | `/items` | Creates a product. Body: `{ "barcode", "name", "quantity" }`. Returns `201`, `400` if a field is missing, or `409` if the barcode exists |
 | POST | `/items/adjust` | Changes the quantity of an existing product. Body: `{ "item": "<barcode>", "amount": <integer> }`. A negative amount removes stock. Returns `200`, `404` if the barcode is unknown, or `409` if there isn't enough stock |
 | POST | `/items/:barcode/add` | Increases a product's quantity by 1 |
 | POST | `/items/:barcode/subtract` | Decreases a product's quantity by 1 (not below 0) |
@@ -85,6 +88,8 @@ curl -X POST http://localhost:3001/items/1000000000001/add
 curl -X POST http://localhost:3001/items/1000000000001/subtract
 
 curl -X POST http://localhost:3001/bd-reset
+curl -X POST http://localhost:3001/bd-init
+
 ```
 
 ## Postman
