@@ -4,6 +4,9 @@
 
 Terraform configuration that creates a Railway workspace project with two environments, `production` and `development`, and deploys the backend, frontend, and Postgres database into each one.
 
+## Disclaimer
+**As of now, the application does not have user management, so everyone can potentially access your application if the frontend public domain is known.**
+
 ## Structure
 
 ```
@@ -99,8 +102,8 @@ terraform output     # show environment URLs and IDs
 
 | Environment | Project name | Backend and frontend source | Purpose |
 |---|---|---|---|
-| `development` | TODO | GitHub repo, branch `deploy/railway` | Staging and development |
-| `production` | TODO | Published Docker images | Production workloads |
+| `development` | `food-stock-manager-dev` | GitHub repo, branch `deploy/railway` | Staging and development |
+| `production` | `food-stock-manager-prod` | Published Docker images | Production workloads |
 
 ## Troubleshooting
 
