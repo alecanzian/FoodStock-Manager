@@ -38,11 +38,7 @@ export function createApp(pool: Pool, frontendURL: string) {
       try {
         await fn(req, res);
       } catch (err) {
-        /* NOTE : Something is occasionally causing double headers.
-         * It's being handled gracefully.
-         *
-         * FIX: Fix this at some point */
-        console.log(err);
+        res.status(500).json({status: "error", message: String(err)})
       }
     };
 
