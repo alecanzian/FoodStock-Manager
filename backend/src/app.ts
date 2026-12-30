@@ -1,12 +1,34 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
 import { Pool } from "pg";
+import sha256 from "js-sha256";
+import { randomBytes } from "node:crypto";
+import cookieParser from "cookie-parser";
 
 type StockResult = { code: number; body: unknown };
 
-export function createApp(pool: Pool, frontendPort: number) {
+
+
+const SALT = "FOODMANAGER";
+
+export function createApp(pool: Pool, frontendURL: string) {
   const app = express();
-  app.use(cors({ origin: `http://localhost:${frontendPort}` }));
+  var dynamicCorsOptions = function (req: Request, callback: Function) {
+    var corsOptions;
+    if (req.path.startsWith('/api/')) {
+      // Access-Control-Allow-Origin: http://mydomain.com, Access-Control-Allow-Credentials: true, Vary: Origin
+      corsOptions = {
+        origin: `${frontendURL}`,
+        credentials: true,
+      };
+    } else {
+      // Access-Control-Allow-Origin: *
+      corsOptions = { origin: '*' };
+    }
+    callback(null, corsOptions);
+  };
+  app.use(cors(dynamicCorsOptions));
+  app.use(cookieParser());
   app.use(express.json());
 
   // Wraps an async handler so any thrown error becomes a 500 response.
@@ -16,7 +38,7 @@ export function createApp(pool: Pool, frontendPort: number) {
       try {
         await fn(req, res);
       } catch (err) {
-        res.status(500).json({ status: "error", message: String(err) });
+        res.status(500).json({status: "error", message: String(err)})
       }
     };
 
@@ -130,6 +152,178 @@ export function createApp(pool: Pool, frontendPort: number) {
     })
   );
 
+  app.post("/api/login",
+    handle(async (req, res) => {
+      const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+      const password = typeof req.body?.password === "string" ? req.body.password.trim() : "";
+      let row = (await pool.query("SELECT * FROM users WHERE username = $1", [username])).rows;
+      if (row.length === 0) {
+        res.status(401).json({ message: "Failed login attempt" });
+        return;
+      }
+      if (row[0].hashed_password !== sha256(password+SALT)) {
+        res.status(401).json({ message: "Failed login attempt" });
+        return;
+      }
+      const sessionId = randomBytes(32).toString('hex');
+      res.cookie('sessionId', sessionId, {
+        httpOnly: true,
+        secure: false,
+        /* HACK: ^
+         *       |
+         * YES THIS IS REALLY BAD. BUT WE DON'T HAVE HTTPS CREDENTIALS, SO RIGHT NOW THIS IS JUST INSECURE
+         * IF YOU'RE IMPLEMENTING THIS OUTSIDE A CLOSED ENVIRONMENT, USE HTTPS AND CHANGE THIS TO "true" */
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 30 // NOTE : 30 minutes
+      })
+      res.sendStatus(200);
+      var session = {user: username, admin: false};
+      if (username === process.env.ADMIN_USER) {
+        // Set session to admin : true
+        session.admin = true;
+      }
+      await pool.query(
+        `INSERT INTO sessions (sid, sess) VALUES ($1, $2) `,
+        [sessionId, JSON.stringify(session)]
+      );
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    }))
+
+  app.post("/api/auth",
+    handle(async (req, res) => {
+      let rows = (await pool.query(`SELECT * FROM sessions WHERE sid = $1`, [req.cookies.sessionId])).rows;
+      if (rows.length > 0) {
+        res.sendStatus(202);
+        await pool.query(
+          `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+        );
+        return;
+      }
+      res.sendStatus(401);
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    })
+  )
+
+  app.post("/api/create_user",
+    handle(async (req, res) => {
+      let rows = (await pool.query(`SELECT * FROM sessions WHERE sid = $1`, [req.cookies.sessionId])).rows;
+      if (rows.length > 0) {
+        if (rows[0].sess.admin) {
+          if (req.body.username === undefined || req.body.email === undefined || req.body.password === undefined ||
+            req.body.username === "" || req.body.email === "" || req.body.password === "") {
+            res.sendStatus(401);
+            await pool.query(
+              `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+            );
+            return;
+          }
+          let db_resp = await pool.query(`
+            INSERT INTO users (username,email,hashed_password) VALUES
+            ($1, $2, $3)
+            ON CONFLICT (username) DO NOTHING
+          `, [req.body.username, req.body.email, sha256((req.body.password ?? "password") + SALT)]);
+          if (db_resp.rowCount !== null && db_resp.rowCount > 0) {
+            res.sendStatus(202);
+          }
+          else {
+            res.sendStatus(401);
+          }
+          await pool.query(
+            `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+          );
+          return;
+        }
+      }
+      res.sendStatus(401);
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    })
+  )
+
+  app.delete("/api/delete_user",
+    handle(async (req, res) => {
+      let rows = (await pool.query(`SELECT * FROM sessions WHERE sid = $1`, [req.cookies.sessionId])).rows;
+      if (rows.length > 0) {
+        if (rows[0].sess.admin) {
+          let queryResp = await pool.query(`
+            DELETE FROM users WHERE username = $1
+          `, [req.body.username]);
+          if (queryResp.rowCount !== null && queryResp.rowCount > 0) {
+            res.sendStatus(200);
+          }
+          else {
+            res.sendStatus(404);
+          }
+          await pool.query(
+            `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+          );
+          return;
+        }
+      }
+      res.sendStatus(401);
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    })
+  )
+
+  app.delete("/api/deauth",
+    handle(async (req, res) => {
+      let rows = (await pool.query(`SELECT * FROM sessions WHERE sid = $1`, [req.cookies.sessionId])).rows;
+      if (rows.length > 0) {
+        await pool.query(
+          `DELETE FROM sessions WHERE sid = $1`, [req.cookies.sessionId]
+        );
+        res.clearCookie('sessionId');
+        res.status(200).send("OK");
+        return;
+      }
+      res.sendStatus(401);
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    })
+  )
+
+  app.get("/api/usermanage",
+    handle(async (req, res) => {
+      let rows = (await pool.query(`SELECT * FROM sessions WHERE sid = $1`, [req.cookies.sessionId])).rows;
+      if (rows.length > 0) {
+        if (rows[0].sess.admin) {
+          res.send(`<h2>User Management</h2><div class="form-grid">
+            <div class="field full">
+              <label for="username">User</label>
+              <input type="text" id="username_input" name="username">
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="text" id="email_input" name="email">
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password_input" name="password">
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="user_add_button">Add</button>
+            <button id="user_remove_button">Remove</button>
+          </div>
+          <h2 id="userResponse"></h2>`);
+          return;
+        }
+      }
+      res.sendStatus(401);
+      await pool.query(
+        `DELETE FROM sessions WHERE expire < CURRENT_TIMESTAMP`
+      );
+    })
+  )
+
   return app;
 }
 
@@ -159,7 +353,8 @@ export async function adjustStock(
 
 // Creates the table and sample rows. Runs in a transaction so it's all-or-nothing.
 export async function initDb(pool: Pool): Promise<void> {
-  const client = await pool.connect();
+  var client = await pool.connect();
+  // Init Food DB
   try {
     await client.query("BEGIN");
     await client.query(`
@@ -177,6 +372,46 @@ export async function initDb(pool: Pool): Promise<void> {
         ('Acqua Panna', 1, '8000815565253')
       ON CONFLICT (barcode) DO NOTHING
     `);
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+  // Init User DB
+  var client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS users
+        (id INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        username VARCHAR(50) NOT NULL UNIQUE,
+        email VARCHAR(100) NOT NULL UNIQUE,
+        hashed_password VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
+    `);
+    await client.query(`
+      INSERT INTO users (username,email,hashed_password) VALUES
+      ($1, $2, $3)
+      ON CONFLICT (username) DO NOTHING
+    `, [process.env.ADMIN_USER, process.env.ADMIN_EMAIL, sha256((process.env.ADMIN_PWD ?? "password") + SALT)]);
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+  // Init Session DB
+  var client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`CREATE TABLE IF NOT EXISTS sessions (
+      sid varchar NOT NULL UNIQUE COLLATE "default",
+      sess json NOT NULL,
+      expire TIMESTAMP DEFAULT (CURRENT_TIMESTAMP + INTERVAL '30 minutes')
+    )`);
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");

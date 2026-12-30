@@ -15,7 +15,7 @@ document.getElementById("check").addEventListener("click", async () => {
 async function adjustFromList(barcode, action) {
   try {
     const url = `${base}/items/${encodeURIComponent(barcode)}/${action}`;
-    const res = await fetch(url, { method: "POST" });
+    const res = await fetch(url, { method: "POST"});
     const body = await res.json();
     if (!res.ok) throw new Error(body.message || `HTTP ${res.status}`);
     output.textContent = "";
@@ -56,4 +56,4 @@ export async function loadItems() {
   }
 }
 
-loadItems();
+window.onload = loadItems();

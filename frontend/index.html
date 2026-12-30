@@ -1,5 +1,24 @@
 <!doctype html>
 <html>
+    <script src="/config.js"></script>
+    <script>
+    async function auth() {
+      let response = await fetch(window.APP_CONFIG.API_URL+"/api/auth",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({request: "AUTH"})
+        })
+      return response;
+    }
+    auth().then((response) => {
+      console.log(response);
+      if(!response.ok) {
+        window.location.replace("/login.html");
+      }
+    });
+    </script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +28,7 @@
 <body>
   <header>
     <h1>Stock Manager</h1>
+    <button id="logout">Log Out</button>
     <button id="check">Check backend</button>
   </header>
 
@@ -43,6 +63,8 @@
         </div>
         <div id="form_alert" class="alert"></div>
       </section>
+
+      <section class="card" id="usermanagement" hidden></section>
     </div>
 
     <div class="right-column">
@@ -54,8 +76,6 @@
   </main>
 
   <pre id="output"></pre>
-
-  <script src="/config.js"></script>
   <script type="module" src="./index.js"></script>
 </body>
 </html>

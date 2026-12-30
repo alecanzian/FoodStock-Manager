@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import { createApp, initDb } from "./app";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const app = createApp(pool, Number(process.env.FRONTEND_PORT));
+const app = createApp(pool, String(process.env.FRONTEND_URL));
 const backendPort = Number(process.env.BACKEND_PORT);
 
 async function start() {

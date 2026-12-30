@@ -141,6 +141,11 @@ button:hover {
   color: #fff;
 }
 
+#logout {
+  background: #374151;
+  color: #fff;
+}
+
 /* Alerts: shown in red only when the text is not empty */
 .alert {
   min-height: 1.2em;

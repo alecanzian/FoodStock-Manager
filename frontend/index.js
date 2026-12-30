@@ -5,20 +5,6 @@ import { loadItems } from "./inventory.js";
 const base = window.APP_CONFIG.API_URL;
 const bcDetector = new barcodeDetector_atomic();
 
-// Overlay canvas for the detected barcode box
-const canvas = document.createElement("canvas");
-canvas.style.width = "100%";
-canvas.style.height = "100%";
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-canvas.style.position = "absolute";
-canvas.style.left = 0;
-canvas.style.top = 0;
-canvas.style.zIndex = 100000;
-canvas.style.pointerEvents = "none";
-document.body.appendChild(canvas);
-const context2D = canvas.getContext("2d");
-
 const webcam = document.getElementById("webcam");
 const itemInput = document.getElementById("item");
 const amountInput = document.getElementById("amount");
@@ -30,6 +16,15 @@ let detectionInFlight = false;
 
 document.getElementById("add_button").addEventListener("click", submitAdd);
 document.getElementById("remove_button").addEventListener("click", submitRemove);
+
+if (document.readyState !== 'loading') {
+  get_user_management();
+  document.getElementById("logout").onclick = logout;
+}
+else {
+  document.addEventListener('DOMContentLoaded', get_user_management);
+  document.getElementById("logout").onclick = logout;
+}
 
 // ---------- Scanner ----------
 
@@ -62,19 +57,10 @@ function onBarcodeFound(value, box) {
   console.log("[detect] FOUND barcode:", value);
   itemInput.value = value;
   scanning = false; // pause until the user clicks Add or Remove
-
-  context2D.clearRect(0, 0, canvas.width, canvas.height);
-  context2D.strokeStyle = "green";
-  context2D.shadowColor = "#dddddd";
-  context2D.lineJoin = "bevel";
-  context2D.lineWidth = 10;
-  context2D.shadowBlur = 20;
-  context2D.strokeRect(box.x, box.y, box.width, box.height);
 }
 
 function resumeScanning() {
   scanning = true;
-  context2D.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 // ---------- API ----------
@@ -180,6 +166,85 @@ function clearAllFields() {
   amountInput.value = "";
   nameInput.value = "";
   formAlert.textContent = "";
+}
+
+async function addUser() {
+  const usernameInput = document.getElementById("username_input");
+  const emailInput = document.getElementById("email_input");
+  const passInput = document.getElementById("password_input");
+  let payload = {
+    username: usernameInput.value.trim(),
+    email: emailInput.value.trim(),
+    password: passInput.value.trim(),
+  }
+  const res = await fetch(`${base}/api/create_user`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    const err = new Error(body.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    document.getElementById("userResponse").innerText = "User not added";
+    throw err;
+  }
+  document.getElementById("userResponse").innerText = "User added";
+  return body;
+}
+
+async function removeUser() {
+  const usernameInput = document.getElementById("username_input");
+  const emailInput = document.getElementById("email_input");
+  const passInput = document.getElementById("password_input");
+  let payload = {
+    username: usernameInput.value.trim(),
+    email: emailInput.value.trim(),
+    password: passInput.value.trim(),
+  }
+  const res = await fetch(`${base}/api/delete_user`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    const err = new Error(body.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    document.getElementById("userResponse").innerText = "User not removed";
+    throw err;
+  }
+  document.getElementById("userResponse").innerText = "User removed";
+  return body;
+}
+
+async function get_user_management() {
+  let inner = await fetch(`${base}/api/usermanage`, {
+    method: "GET",
+    credentials: "include",
+  });
+  if (inner.ok) {
+    let text = await inner.text();
+    const userForm = document.getElementById("usermanagement");
+    userForm.innerHTML = text;
+    userForm.hidden = false;
+    const userAddButton = document.getElementById("user_add_button");
+    const userDeleteButton = document.getElementById("user_remove_button");
+    userAddButton.onclick = addUser;
+    userDeleteButton.onclick = removeUser;
+  }
+}
+
+async function logout() {
+  let inner = await fetch(`${base}/api/deauth`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (inner.ok) {
+    window.location.replace("/login.html");
+  }
 }
 
 startScanner();
