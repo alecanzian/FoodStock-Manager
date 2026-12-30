@@ -26,6 +26,10 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       BACKEND_PORT: ${BACKEND_CONTAINER_PORT}
       FRONTEND_PORT: ${FRONTEND_HOST_PORT}
+      FRONTEND_URL: ${FRONTEND_URL}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PWD: ${ADMIN_PWD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -45,6 +49,7 @@ services:
     container_name: stockManager-frontend
     environment:
       API_URL: ${API_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
     ports:
       - "${FRONTEND_HOST_PORT}:${FRONTEND_CONTAINER_PORT}"
     depends_on:
